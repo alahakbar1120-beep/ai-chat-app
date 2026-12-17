@@ -36,7 +36,7 @@ jobs:
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
 
       - name: Generate Android platform files
-        run: flutter create . --platforms android
+        run: flutter create . --platforms android --project-name ai_chat
 
       - name: Get dependencies
         run: flutter pub get
