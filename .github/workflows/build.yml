@@ -28,6 +28,9 @@ jobs:
           flutter-version: '3.24.0'
           channel: 'stable'
 
+      - name: Flutter version
+        run: flutter --version
+
       - name: Accept Android SDK licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
@@ -37,6 +40,23 @@ jobs:
 
       - name: Generate Android platform files
         run: flutter create . --platforms android --project-name ai_chat
+
+      - name: Inspect generated android config
+        run: |
+          echo '--- android/build.gradle ---'
+          cat android/build.gradle 2>/dev/null || true
+          echo '--- android/app/build.gradle ---'
+          cat android/app/build.gradle 2>/dev/null || true
+          echo '--- android/gradle.properties ---'
+          cat android/gradle.properties 2>/dev/null || true
+          echo '--- settings.gradle ---'
+          cat android/settings.gradle 2>/dev/null || true
+
+      - name: Patch Kotlin version
+        run: |
+          sed -i "s/ext.kotlin_version = '[^']*'/ext.kotlin_version = '1.9.22'/" android/build.gradle || true
+          if [ -f android/gradle.properties ]; then sed -i 's/^kotlinVersion=.*/kotlinVersion=1.9.22/' android/gradle.properties; fi
+          grep -rn "kotlin" android/build.gradle android/gradle.properties 2>/dev/null || true
 
       - name: Get dependencies
         run: flutter pub get
