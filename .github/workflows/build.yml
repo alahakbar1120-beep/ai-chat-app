@@ -28,9 +28,6 @@ jobs:
           flutter-version: '3.24.0'
           channel: 'stable'
 
-      - name: Flutter version
-        run: flutter --version
-
       - name: Accept Android SDK licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
@@ -41,22 +38,19 @@ jobs:
       - name: Generate Android platform files
         run: flutter create . --platforms android --project-name ai_chat
 
-      - name: Inspect generated android config
+      - name: Patch Android Gradle config
         run: |
-          echo '--- android/build.gradle ---'
-          cat android/build.gradle 2>/dev/null || true
-          echo '--- android/app/build.gradle ---'
-          cat android/app/build.gradle 2>/dev/null || true
-          echo '--- android/gradle.properties ---'
-          cat android/gradle.properties 2>/dev/null || true
-          echo '--- settings.gradle ---'
-          cat android/settings.gradle 2>/dev/null || true
-
-      - name: Patch Kotlin version
-        run: |
-          sed -i "s/ext.kotlin_version = '[^']*'/ext.kotlin_version = '1.9.22'/" android/build.gradle || true
-          if [ -f android/gradle.properties ]; then sed -i 's/^kotlinVersion=.*/kotlinVersion=1.9.22/' android/gradle.properties; fi
-          grep -rn "kotlin" android/build.gradle android/gradle.properties 2>/dev/null || true
+          echo '--- before patch: settings.gradle ---'
+          cat android/settings.gradle
+          echo '--- before patch: gradle-wrapper.properties ---'
+          cat android/gradle/wrapper/gradle-wrapper.properties
+          sed -i 's/id "com.android.application" version "[^"]*"/id "com.android.application" version "8.1.0"/' android/settings.gradle
+          sed -i 's/id "org.jetbrains.kotlin.android" version "[^"]*"/id "org.jetbrains.kotlin.android" version "1.9.22"/' android/settings.gradle
+          sed -i 's#distributionUrl=.*#distributionUrl=https\://services.gradle.org/distributions/gradle-8.3-bin.zip#' android/gradle/wrapper/gradle-wrapper.properties
+          echo '--- after patch: settings.gradle ---'
+          grep -n 'version' android/settings.gradle
+          echo '--- after patch: gradle-wrapper.properties ---'
+          cat android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Get dependencies
         run: flutter pub get
